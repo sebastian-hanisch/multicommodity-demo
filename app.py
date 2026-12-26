@@ -78,6 +78,17 @@ Jedes Gut für sich mit dem billigsten Fluss zu versorgen, geht dann nicht mehr 
 und mit diesen Preisen sind die Güter wieder **unabhängige** Ein-Gut-Flüsse. Diese Demo zeigt die Stufen vom Einzelgut zum gemeinsamen Modell, wann das LP **gebrochen** wird (die totale Unimodularität geht verloren, ganzzahliger Mehrgüterfluss ist NP-schwer) - und dass das im Alltag erstaunlich selten passiert.
 """
 )
+
+# erklaerseite:einfach:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/gueter-teilen-sich-die-wege-erklaert.json, nicht von Hand ändern)
+with st.expander("💬 In einfachen Worten"):
+    st.markdown(
+        """
+Mehrere Warengruppen fahren von Werken über Verteilzentren zu Filialen und teilen sich die Strecken. Auf jeder Strecke ist nur begrenzt Platz, und zwar für alle zusammen. Plant man jede Gruppe für sich, sind manche Strecken überfüllt. Plant man eine nach der anderen, ist nichts überfüllt, aber wer zuerst plant, kann den anderen den Weg verbauen. Rechnet man alle gemeinsam, kommt so viel wie möglich an, und zwar so billig wie möglich. Dabei entsteht für jede Engstelle ein Preis. Er sagt, was ein zusätzlicher Platz dort wert wäre. Die Netze in diesem Programm sind zufällig erzeugt, die Zahlen stammen also nicht aus einem echten Betrieb.
+
+[Ausführlich und verständlich erklärt, mit Fachteil](https://sebastianhanisch.net/gueter-teilen-sich-die-wege-erklaert.html)
+        """
+    )
+# erklaerseite:einfach:end
 st.caption(
     "Anders als die Fall-Demos im Portfolio, die an einem Anwendungsfall mehrere Verfahren vergleichen, zeigt diese Demo - siebtes Stück der Netzwerkfluss-Linie der \"Konzepte\"-Reihe, Beginn des Mehrgüter-Asts - **ein** Modell an einem wachsenden Beispiel. "
     "Die Folgestücke setzen an den Schwächen an: die **Pfad-Formulierung mit Column Generation** gegen die Größe des Kanten-LP, **Garg–Könemann** (Näherung mit Preisen) und das **Netzwerkdesign mit Fixkosten** (Benders-Zerlegung, Slope Scaling)."
@@ -373,6 +384,29 @@ st.caption("Die Netzwerkfluss-Linie besteht aus: Edmonds-Karp, Dinic, Push-Relab
 st.markdown("---")
 
 with st.expander("📐 Mathematische Formulierung"):
+    # erklaerseite:lesehilfe:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/gueter-teilen-sich-die-wege-erklaert.json, nicht von Hand ändern)
+    st.markdown(
+        r"""
+**Lesehilfe.** Gegeben sind ein Netz mit gemeinsamen Kapazitäten $u_e$, Obergrenzen $b_{k,e}$ und Kosten $c_{k,e}$ je Gut. Gesucht sind die Flüsse $x_{k,e}$ aller Güter, die zuerst möglichst viel liefern und darunter möglichst wenig kosten.
+
+| Symbol | Bedeutung |
+|---|---|
+| $G=(V,E)$ | gerichtetes Netz aus Knoten $V$ und Kanten $E$ |
+| $k$, $K$ | Gut und Zahl der Güter |
+| $x_{k,e}$ | Menge von Gut $k$ auf Kante $e$ |
+| $u_e$ | gemeinsame Kapazität der Kante $e$ |
+| $b_{k,e}$ | Obergrenze für Gut $k$ auf Kante $e$ |
+| $c_{k,e}$ | Kosten je Einheit von Gut $k$ auf Kante $e$ |
+| $E_J$, $E_T$ | Kanten mit gemeinsamer Kapazität, Kanten in die Senke $t$ |
+| $M$ | Belohnung je gelieferter Einheit |
+| $\lambda_e$ | Schattenpreis der Kante $e$ |
+| $L(\lambda)$ | Wert der getrennt gerechneten Güter bei Preisen $\lambda$ |
+| $P_k$ | zulässige Flüsse des Guts $k$ ohne die gemeinsame Kapazität |
+
+[Schritt für Schritt erklärt, mit Herleitung und Literatur](https://sebastianhanisch.net/gueter-teilen-sich-die-wege-erklaert.html#fachleute)
+        """
+    )
+    # erklaerseite:lesehilfe:end
     st.markdown(
         r"""
 **Modell (Kanten-Formulierung).** Gerichteter Graph $G=(V,E)$, $K$ Güter, gemeinsame Kapazitäten $u_e$ auf $E_J\subseteq E$, gutspezifische Obergrenzen $b_{k,e}$, Kosten $c_{k,e}$; Belohnung $M$ je Einheit auf den Kanten $E_T$ in die Senke $t$:

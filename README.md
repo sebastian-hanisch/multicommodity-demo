@@ -32,7 +32,7 @@ edmonds-karp-demo (Wurzel: Restgraph, Rückkanten, Max-Flow = Min-Cut)          
 ## Ergebnis (Zahlen aus den Tests)
 
 Jede hier genannte Zahl ist in `tests/test_claims.py` belegt: die Lehrnetze von Hand, das Beispielnetz über seinen Seed, die Verteilungen über 100 feste Netze (Seeds 100000–100099, dieselben wie in den Vorgänger-Demos). Standard: 3 Güter, 3 Werke, 3 Verteilzentren, 8 Filialen, Netzdichte 60 %, Streuung 50 %, Auslastung 90 %. Jedes Werk stellt ein Gut mit 70 % Wahrscheinlichkeit her, die Nachfrage der Filialen wird zufällig auf die Güter verteilt; Kostenfaktor auf den Lanes 2 / 1 / 3 / 1 / 4 (Frische, Trocken, Kühl, Getränke, Tiefkühl).
-Belohnung M = 1000 je gelieferter Einheit: das LP liefert zuerst so viel wie möglich, darunter so billig wie möglich. Die SSP-Kopie ist gegen die Vorgänger-Demo bewacht: 53 907 durchsuchte Kanten über die 100 Netze, Kosten gleich dem Optimum von `networkx`.
+Belohnung M = 1000 je gelieferter Einheit: das LP liefert zuerst so viel wie möglich, darunter so billig wie möglich. Dass M dafür größer ist als die Kosten jedes Weges, beweist das bei mehreren Gütern noch nicht (eine weitere Einheit kann Umlenkungen mehrerer Güter brauchen); für 1 102 Netze (400 Distributionsnetze, 700 Frachtnetze, die beiden Lehrnetze) ist es durch zweistufiges Lösen (erst größte Lieferung, dann kleinste Kosten) nachgeprüft, LP und ganzzahlig. Die SSP-Kopie ist gegen die Vorgänger-Demo bewacht: 53 907 durchsuchte Kanten über die 100 Netze, Kosten gleich dem Optimum von `networkx`.
 
 | Frage | Ergebnis |
 |---|---|
@@ -46,6 +46,8 @@ Belohnung M = 1000 je gelieferter Einheit: das LP liefert zuerst so viel wie mö
 | Wie groß wird das LP? | 2 / 3 / 4 / 5 Güter: **69 / 103 / 137 / 172 Variablen** (K·m), 18,3 / 23,0 / 26,5 / 30,4 Iterationen des Lösers im Mittel; die Iterationen wachsen mit Steigung **1,47** gegen die Variablen im doppelt logarithmischen Diagramm – schneller als die Größe. |
 | Beispielnetz (Seed 155) | 67 von 76 Einheiten für 1548, 114 Variablen, 40 Iterationen; ganzzahlig gleich; jedes Gut allein 76 Einheiten, dafür 6 gemeinsame Kanten überlastet (5 bindend); nacheinander 67 für 1610 (in Kosten schlechter, in der Menge gleich); schlechteste Reihenfolge (Trocken, Kühl, Frische) nur 51. Fünf Güter: LP 76 von 76 für 2234, nacheinander 66 (beste Reihenfolge fehlen 5, schlechteste 23). |
 | Reihenfolge-Falle | Lehrnetz: LP 4 von 5 Einheiten; von den 6 Reihenfolgen liefern drei 4, drei nur 3 – die beste Reihenfolge verliert nichts, die schlechteste 1. |
+
+**Gleichstände.** Die Werte des LP (Lieferung, Kosten) und des ganzzahligen Programms sind eindeutig; welcher von mehreren gleich billigen Flüssen herauskommt, entscheidet der Löser. Davon hängen die Zahlen zum Nacheinander, zu den überlasteten Kanten und zur Entkopplung ab: mit zufällig aufgelösten Gleichständen bei den Einzelgut-Flüssen (acht Durchläufe, 3 Güter) war die angegebene Reihenfolge in 2 bis 5 % statt 5 % so gut wie das LP, und die Entkopplung überlastete Kanten in 65 bis 74 % statt 69 % der Netze.
 
 ## Was nicht funktioniert hat / Vorab-Hypothesen
 

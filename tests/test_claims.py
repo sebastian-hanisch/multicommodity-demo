@@ -1,10 +1,15 @@
 """Jede Zahl, die README und Hilfetexte nennen, ist hier belegt (Standardeinstellungen, 100 feste Netze, Seeds 100000-100099)."""
 
+import random
+
+import numpy as np
 import pytest
+from scipy.optimize import Bounds, LinearConstraint, milp
 
 import mcf_constants as C
 import mcf_evaluation as ev
 import mcf_model as md
+import mcf_scenario as sc
 import mcf_solve as sv
 
 S = (C.DEFAULT_P, C.DEFAULT_D, C.DEFAULT_S, C.DEFAULT_DENSITY, C.DEFAULT_SPREAD, C.DEFAULT_LOAD)
@@ -97,3 +102,58 @@ def test_the_freight_nets():
     d = ev.verdict(o)[2]
     assert (d["lp_delivered"], d["demand"], d["best_loss"], d["worst_loss"]) == (4.0, 5, 0.0, 1.0) and sorted(s.total_delivered for s in o.seq_by_order.values()) == [3.0, 3.0, 3.0, 4.0, 4.0, 4.0]
     assert ev.analyse(md.order_net(), "worst").seq.total_delivered == 3.0 and ev.analyse(md.order_net(), "best").seq.total_delivered == 4.0
+
+
+def _two_stage(mcf, integer):
+    """Erst größte Lieferung, dann kleinste Kosten bei dieser Lieferung (ohne Belohnung M)."""
+    _, a_eq, b_eq, a_ub, b_ub, ub, _ = sv._matrices(mcf)
+    deliver = np.array([1.0 if mcf.reward[e] else 0.0 for k in range(mcf.K) for e in range(mcf.m)])
+    cost = np.array([0.0 if mcf.reward[e] else mcf.cost(k, e) for k in range(mcf.K) for e in range(mcf.m)])
+    cons = [LinearConstraint(a_eq, b_eq, b_eq), LinearConstraint(a_ub, -np.inf, b_ub)]
+    kw = dict(integrality=np.full(len(cost), int(integer)), bounds=Bounds(np.zeros_like(ub), ub), options={"mip_rel_gap": 0.0})
+    most = -milp(-deliver, constraints=cons, **kw).fun
+    cheapest = milp(cost, constraints=cons + [LinearConstraint(deliver, most - 1e-7, np.inf)], **kw).fun
+    return most, cheapest
+
+
+def test_the_reward_m_is_lexicographic_on_the_nets_of_the_demo():
+    """README: M = 1000 liefert auf 1 102 Netzen (400 Distributions-, 700 Fracht-, 2 Lehrnetze) zuerst die größte Lieferung, dann die kleinsten Kosten - LP und ganzzahlig."""
+    nets = [md.generate_mcf(*S, seed, K) for K in (2, 3, 4, 5) for seed in C.DIST_SEEDS]
+    nets += [md.generate_pairs(n, dens, K, seed, 1, 1) for n, dens, K in C.PAIR_FAMILIES for seed in C.DIST_SEEDS]
+    nets += [md.gap_net(), md.order_net()]
+    assert len(nets) == 1102
+    for mcf in nets:
+        for integer, solve in ((False, sv.solve_lp), (True, sv.solve_ilp)):
+            sol = solve(mcf)
+            most, cheapest = _two_stage(mcf, integer)
+            assert abs(sol.total_delivered - most) < 1e-5 and abs(sol.cost - cheapest) < 1e-3
+
+
+def test_shares_of_the_single_good_methods_depend_on_ties(dist, monkeypatch):
+    """README, Gleichstände: gleich billige Flüsse zufällig aufgelöst (Kosten mal 1000 plus 0 bis 19, acht Durchläufe): angegebene Reihenfolge 2 bis 5 % statt 5 % so gut wie das LP,
+    Entkopplung überlastet in 65 bis 74 % statt 69 % der Netze."""
+    net_of, flow_of = sv._good_net, sv._best_flow
+    rng = random.Random()
+
+    def noisy_net(mcf, k, cap, cost_fn, scale=1):
+        g = net_of(mcf, k, cap, cost_fn, scale)
+        arcs = tuple((u, v, c, w * 1000 + rng.randrange(0, 20), kind) for u, v, c, w, kind in g.arcs)
+        return sc.Net(g.names, g.labels, g.pos, arcs, g.s, g.t, g.logistic)
+
+    monkeypatch.setattr(sv, "_good_net", noisy_net)
+    monkeypatch.setattr(sv, "_best_flow", lambda mcf, g, threshold: flow_of(mcf, g, threshold * 1000))
+    nets = [md.generate_mcf(*S, seed, 3) for seed in C.DIST_SEEDS]
+    lps = [sv.solve_lp(mcf) for mcf in nets]
+    optimal, overloaded = [], []
+    for trial in range(8):
+        rng.seed(trial)
+        good = over = 0
+        for mcf, lp in zip(nets, lps):
+            good += sv.solve_sequential(mcf, tuple(range(mcf.K))).objective <= lp.objective + 1e-6
+            x = np.array(sv.decouple(mcf, lp.duals)[1], dtype=float)
+            over += any(x[:, e].sum() > mcf.net.arcs[e][2] + 1e-6 for e in range(mcf.m) if mcf.joint[e])
+        optimal.append(good)
+        overloaded.append(over)
+    assert round(100 * dist["share_seq_optimal"]["given"]) == 5 and (min(optimal), max(optimal)) == (2, 5)
+    base = round(100 * dist["share_dec_over"])                                  # die Schattenpreise kommen von HiGHS: Bänder statt fester Werte
+    assert min(overloaded) == pytest.approx(65, abs=3) and max(overloaded) == pytest.approx(74, abs=3) and min(overloaded) < base < max(overloaded)

@@ -17,7 +17,7 @@ BIG = 10 ** 6                       # "unbeschränkt" für Obergrenzen
 GOODS = ("Frische", "Trocken", "Kühl", "Getränke", "Tiefkühl")
 FACTORS = (2, 1, 3, 1, 4)           # Kostenfaktor auf den Lanes je Gut
 GOOD_COLORS = ("#2ca02c", "#1f77b4", "#9467bd", "#ff7f0e", "#17becf")
-M_REWARD = 1000                     # größer als jeder Weg (höchste Wegkosten < 200)
+M_REWARD = 1000                     # größer als jeder Weg (höchste Wegkosten < 200); bei mehreren Gütern reicht das allein nicht als Beweis (Umlenkungen), geprüft in tests/test_claims.py
 
 
 @dataclass(frozen=True)

@@ -412,12 +412,12 @@ with st.expander("📐 Mathematische Formulierung"):
 **Modell (Kanten-Formulierung).** Gerichteter Graph $G=(V,E)$, $K$ Güter, gemeinsame Kapazitäten $u_e$ auf $E_J\subseteq E$, gutspezifische Obergrenzen $b_{k,e}$, Kosten $c_{k,e}$; Belohnung $M$ je Einheit auf den Kanten $E_T$ in die Senke $t$:
 $$\min\ \sum_{k}\sum_{e}c_{k,e}x_{k,e}-M\sum_k\sum_{e\in E_T}x_{k,e}$$
 $$\text{u.d.N.}\quad \sum_{e\in\delta^-(v)}x_{k,e}-\sum_{e\in\delta^+(v)}x_{k,e}=0\ \ (\forall k,\ \forall v\ne s,t),\qquad \sum_k x_{k,e}\le u_e\ \ (e\in E_J),\qquad 0\le x_{k,e}\le b_{k,e}.$$
-Mit hinreichend großem $M$ liefert das LP zuerst die größte Lieferung und darunter die kleinsten Kosten.
+Mit hinreichend großem $M$ liefert das LP zuerst die größte Lieferung und darunter die kleinsten Kosten. Die Demo nimmt $M=1000$; dass das reicht, ist auf ihren Netzen durch zweistufiges Lösen nachgeprüft, nicht allgemein bewiesen.
 
 **Dual.** Zu den gemeinsamen Kapazitäten gehören Schattenpreise $\lambda_e\ge 0$ (komplementärer Schlupf: $\lambda_e>0\Rightarrow\sum_k x_{k,e}=u_e$).
 
 **Lagrange-Entkopplung.** Relaxiert man $\sum_k x_{k,e}\le u_e$ mit $\lambda$, zerfällt das Problem in $K$ unabhängige Min-Cost-Flows mit Kosten $c_{k,e}+\lambda_e$:
-$$L(\lambda)=\sum_k\min_{x_k\in P_k}\ \sum_e (c_{k,e}+\lambda_e)x_{k,e}\ -\ \sum_{e\in E_J}\lambda_e u_e,$$
+$$L(\lambda)=\sum_k\min_{x_k\in P_k}\Big(\sum_e (c_{k,e}+\lambda_e)x_{k,e}-M\sum_{e\in E_T}x_{k,e}\Big)-\sum_{e\in E_J}\lambda_e u_e\qquad(\lambda_e=0\text{ außerhalb }E_J),$$
 und es gilt $\max_{\lambda\ge0}L(\lambda)=$ LP-Optimum (starke Dualität). Die Minimierer für ein optimales $\lambda$ sind im Allgemeinen nicht zulässig für die gemeinsame Kapazität - erst eine Mischung (Column Generation) ist es.
 
 **Ganzzahligkeit.** Die Nebenbedingungsmatrix ist nicht total unimodular (ein Gut: ja, mehrere: nein). Das LP kann gebrochene Ecken haben (Beispiel: zwei Güter, LP-Wert 1,5, ganzzahlig 1); ganzzahliger Mehrgüterfluss ist NP-schwer (Even, Itai, Shamir 1976). Ohne Rücksicht auf die Ganzzahligkeit ist das LP in polynomieller Zeit lösbar, aber mit $K\cdot m$ Variablen.
